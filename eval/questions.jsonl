@@ -1,0 +1,12 @@
+{"question": "How many days of annual leave do full-time employees get?", "expected_source": "employee_handbook.md", "must_include": ["25"]}
+{"question": "Until when can I use leave days carried over from last year?", "expected_source": "employee_handbook.md", "must_include": ["31 March"]}
+{"question": "Who needs to approve a 700 EUR expense?", "expected_source": "employee_handbook.md", "must_include": ["finance"]}
+{"question": "How big is the home office stipend and when do I have to claim it?", "expected_source": "employee_handbook.md", "must_include": ["600", "90"]}
+{"question": "Can I book a meeting on Friday morning?", "expected_source": "employee_handbook.md", "must_include": ["13:00"]}
+{"question": "Why did Kestrel pick PostgreSQL instead of MongoDB?", "expected_source": "kestrel_design_notes.md", "must_include": ["relational"]}
+{"question": "How are sync conflicts resolved in the habit app?", "expected_source": "kestrel_design_notes.md", "must_include": ["last write wins"]}
+{"question": "What happens if I miss one day of a habit streak?", "expected_source": "kestrel_design_notes.md", "must_include": ["grace"]}
+{"question": "What hydration is my sourdough recipe?", "expected_source": "sourdough_notes.md", "must_include": ["75"]}
+{"question": "My loaf came out flat and dense. What went wrong?", "expected_source": "sourdough_notes.md", "must_include": ["under-ferment"]}
+{"question": "What flour do I feed my starter with?", "expected_source": "sourdough_notes.md", "must_include": ["rye"]}
+{"question": "What is the company's parental leave policy?", "expected_source": null, "must_include": [], "expect_not_found": true}

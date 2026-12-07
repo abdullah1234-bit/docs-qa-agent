@@ -1,0 +1,6 @@
+google-genai>=1.0    # Gemini (default provider)
+anthropic>=2.17      # Claude (optional provider)
+chromadb>=1.5
+pypdf>=5.0
+streamlit>=1.40
+pytest>=8.0
