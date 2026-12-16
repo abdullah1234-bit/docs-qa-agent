@@ -2,11 +2,17 @@
 
 Two levels:
 
-  python eval/run_eval.py --retrieval   # free, no API calls: does vector search
-                                        # put the right file in the top-k?
+  python eval/run_eval.py --retrieval   # free, no API calls: compares the four search
+                                        # modes (vector, bm25, hybrid, hybrid_rerank)
   python eval/run_eval.py               # full agent: right answer, right citation?
 
-Checks per question (full mode):
+Retrieval metrics (per search mode, over questions that have an answer):
+  - Hit@1:     the chunk that holds the answer (its `evidence` text) is ranked first
+  - Hit@k:     that chunk is somewhere in the top k
+  - MRR:       mean reciprocal rank of that chunk (1.0 = always first, 0.5 = always second)
+  - FileRecall@k: at least one chunk from the right file is in the top k (coarser)
+
+Agent checks per question:
   - answer_ok:   every `must_include` string appears in the answer (case-insensitive)
   - cited_ok:    the expected file is among the cited sources
   - not_found_ok (for questions the docs can't answer): the agent admits it
@@ -14,15 +20,20 @@ Checks per question (full mode):
 
 Keyword checks are crude but cheap and deterministic. A natural next step is an
 "LLM-as-judge" that grades answers against a reference answer.
+
+--summary FILE appends a Markdown results table to FILE. In GitHub Actions,
+pass $GITHUB_STEP_SUMMARY so the table shows on the workflow run page.
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from docs_qa.agent import make_agent  # noqa: E402
+from docs_qa.config import RETRIEVAL_MODES  # noqa: E402
+from docs_qa import rerank  # noqa: E402
 from docs_qa.store import VectorStore  # noqa: E402
 
 HERE = Path(__file__).parent
@@ -33,23 +44,58 @@ def load_questions(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def retrieval_eval(questions: list[dict], k: int) -> None:
+def write_summary(path: Path | None, markdown: str) -> None:
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(markdown + "\n")
+
+
+def retrieval_eval(questions: list[dict], k: int, modes: list[str], verbose: bool) -> dict[str, dict]:
     store = VectorStore()
-    hits = 0
+    if store.count() == 0:
+        sys.exit("The store is empty. Run: python ingest.py sample_docs")
     scored = [q for q in questions if q.get("expected_source")]
-    for q in scored:
-        results = store.search(q["question"], k=k)
-        sources = [h.source for h in results]
-        ok = q["expected_source"] in sources
-        rank = sources.index(q["expected_source"]) + 1 if ok else None
-        hits += ok
-        print(f"{'✓' if ok else '✗'} rank={rank}  {q['question']}")
-    print(f"\nRecall@{k}: {hits}/{len(scored)} = {hits / len(scored):.0%}")
+    results: dict[str, dict] = {}
+    for mode in modes:
+        hit = hit1 = file_hit = 0
+        rr = 0.0
+        t = time.time()
+        for q in scored:
+            hits = store.search(q["question"], k=k, mode=mode)
+            needles = [q.get("evidence")] if q.get("evidence") else q["must_include"]
+            rank = next((i for i, h in enumerate(hits, 1) if h.source == q["expected_source"]
+                         and all(n.lower() in h.text.lower() for n in needles)), None)
+            hit += rank is not None
+            hit1 += rank == 1
+            rr += 1 / rank if rank else 0.0
+            file_hit += any(h.source == q["expected_source"] for h in hits)
+            if verbose:
+                print(f"  [{mode:13}] {'✓' if rank else '✗'} rank={rank}  {q['question']}")
+        n = len(scored)
+        reranked = mode != "hybrid_rerank" or rerank.available()
+        results[mode] = {"hit1": hit1 / n, "hit": hit / n, "reranker_loaded": reranked, "mrr": rr / n, "file_recall": file_hit / n,
+                         "ms_per_query": 1000 * (time.time() - t) / n, "n": n}
+    return results
 
 
-def agent_eval(questions: list[dict]) -> None:
+def retrieval_table(results: dict[str, dict], k: int) -> str:
+    rows = [f"| Search mode | Hit@1 | Hit@{k} | MRR | FileRecall@{k} | ms / query |", "|---|---|---|---|---|---|"]
+    for mode, r in results.items():
+        note = "" if r["reranker_loaded"] else " (re-ranker not loaded: same as hybrid)"
+        rows.append(f"| `{mode}`{note} | {r['hit1']:.0%} | {r['hit']:.0%} | {r['mrr']:.2f} | {r['file_recall']:.0%} "
+                    f"| {r['ms_per_query']:.0f} |")
+    n = next(iter(results.values()))["n"]
+    return "\n".join(rows) + f"\n\n{n} questions with a known answer chunk, sample_docs/ corpus."
+
+
+def agent_eval(questions: list[dict], delay: float = 0.0, summary: Path | None = None) -> float:
+    from docs_qa.agent import make_agent
+    from docs_qa.config import GEMINI_MODEL, PROVIDER, RETRIEVAL_MODE
+
     rows = []
-    for q in questions:
+    for i, q in enumerate(questions):
+        if i and delay:
+            time.sleep(delay)  # stay under free-tier requests-per-minute limits
         agent = make_agent()  # fresh conversation per question
         t = time.time()
         try:
@@ -91,12 +137,52 @@ def agent_eval(questions: list[dict]) -> None:
     out.write_text(json.dumps(rows, indent=2))
     print(f"Full answers saved to {out}")
 
+    # A question passes when all of its checks pass.
+    passed = sum(all(v for k, v in r.items() if k.endswith("_ok")) for r in rows)
+    model = GEMINI_MODEL if PROVIDER == "gemini" else PROVIDER
+    write_summary(summary, "\n".join([
+        f"### Agent eval ({model}, retrieval `{RETRIEVAL_MODE}`)", "",
+        "| Questions fully passed | Answer correct | Correct file cited | Admits \"not found\" | API errors | Avg searches / question |",
+        "|---|---|---|---|---|---|",
+        f"| **{passed}/{len(rows)}** | {rate('answer_ok')} | {rate('cited_ok')} | {rate('not_found_ok')} | {errors} | "
+        f"{sum(r['searches'] for r in rows) / len(rows):.1f} |", "",
+    ]))
+    return passed / len(rows)
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--retrieval", action="store_true", help="only test vector search (no API calls)")
-    ap.add_argument("-k", type=int, default=5)
+    ap.add_argument("--retrieval", action="store_true", help="only test search (no API calls)")
+    ap.add_argument("-k", type=int, default=3, help="top-k for retrieval metrics")
+    ap.add_argument("--mode", default="all", help=f"retrieval mode to test: all, or one of {RETRIEVAL_MODES}")
     ap.add_argument("--questions", type=Path, default=HERE / "questions.jsonl")
+    ap.add_argument("--summary", type=Path, default=os.getenv("EVAL_SUMMARY") or None,
+                    help="append a Markdown results table to this file (e.g. $GITHUB_STEP_SUMMARY)")
+    ap.add_argument("--min-hit", type=float, default=None,
+                    help="retrieval: exit with an error if Hit@k of the default mode is below this (0..1)")
+    ap.add_argument("--min-pass", type=float, default=None,
+                    help="agent: exit with an error if the share of fully passed questions is below this (0..1)")
+    ap.add_argument("--delay", type=float, default=0.0, help="agent: seconds to wait between questions")
+    ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
     qs = load_questions(args.questions)
-    retrieval_eval(qs, args.k) if args.retrieval else agent_eval(qs)
+
+    if args.retrieval:
+        modes = list(RETRIEVAL_MODES) if args.mode == "all" else [args.mode]
+        res = retrieval_eval(qs, args.k, modes, args.verbose)
+        table = retrieval_table(res, args.k)
+        print("\n" + table)
+        write_summary(args.summary, f"### Retrieval eval (top {args.k})\n\n{table}\n")
+        out = HERE / "results" / "retrieval.json"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(json.dumps({"k": args.k, "modes": res}, indent=2))
+        if args.min_hit is not None:
+            from docs_qa.config import RETRIEVAL_MODE
+            gate = RETRIEVAL_MODE if RETRIEVAL_MODE in res else modes[-1]
+            if res[gate]["hit"] < args.min_hit:
+                sys.exit(f"FAIL: Hit@{args.k} for {gate} is {res[gate]['hit']:.0%}, below {args.min_hit:.0%}")
+            print(f"OK: Hit@{args.k} for {gate} is {res[gate]['hit']:.0%} (threshold {args.min_hit:.0%})")
+    else:
+        score = agent_eval(qs, args.delay, args.summary)
+        if args.min_pass is not None and score < args.min_pass:
+            sys.exit(f"FAIL: {score:.0%} of questions fully passed, below {args.min_pass:.0%}")

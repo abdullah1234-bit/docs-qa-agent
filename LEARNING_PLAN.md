@@ -35,7 +35,8 @@ Each step takes an evening or two. Do the "try it" tasks; reading alone won't ma
 - **Understand:** why you measure before tuning, and the difference between retrieval quality and answer quality.
 
 ## Step 7: Extend and ship (week 3 onwards)
-- Pick one or two items from "Ideas to extend it" in the README. Hybrid search and an LLM-as-judge eval are the most impressive to explain in interviews.
+- Hybrid search and re-ranking are now built in: read `bm25.py`, `store.py` and `rerank.py`, run `python eval/run_eval.py --retrieval -k 1 -v`, and be ready to explain in an interview why each mode wins or loses on specific questions.
+- Pick one or two items from "Ideas to extend it" in the README. An LLM-as-judge eval is the most impressive next step to explain in interviews.
 - Deploy the Streamlit app with the sample docs and put the link on your CV and GitHub.
 - Write a short README section with your eval numbers before and after your improvement. Concrete numbers ("recall@3 from 72% to 91% with hybrid search") stand out on a CV.
 
