@@ -1,6 +1,9 @@
 google-genai>=1.0    # Gemini (default provider)
 anthropic>=2.17      # Claude (optional provider)
-chromadb>=1.5
+chromadb>=1.5        # vector database
+fastembed>=0.7       # cross-encoder re-ranker (ONNX, CPU only, no PyTorch)
 pypdf>=5.0
 streamlit>=1.40
 pytest>=8.0
+# Newer SQLite for Chroma on hosts with an old system SQLite (e.g. Streamlit Community Cloud)
+pysqlite3-binary; platform_system == "Linux" and platform_machine == "x86_64"

@@ -29,7 +29,8 @@ from .config import PROVIDER, TOP_K
 SEARCH_TOOL = {
     "name": "search_docs",
     "description": (
-        "Semantic search over the user's ingested documents (PDFs, notes). "
+        "Search the user's ingested documents (PDFs, notes). Combines keyword matching (exact words, "
+        "codes, names) with semantic matching (meaning, paraphrases). "
         f"Returns the {TOP_K} most relevant text chunks with their file name and page. "
         "Phrase the query the way the answer would be written in the document, not as a question to a person. "
         "Call it again with a different query if results are off-topic or incomplete."

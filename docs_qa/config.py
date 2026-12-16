@@ -29,5 +29,14 @@ CHUNK_OVERLAP = 100   # characters repeated between neighbouring chunks
 
 # --- Retrieval ---
 TOP_K = 5             # chunks returned per search
+# How search_docs finds chunks:
+#   vector         - embeddings only (meaning)
+#   bm25           - keywords only (exact words, codes, names)
+#   hybrid         - both, merged with Reciprocal Rank Fusion
+#   hybrid_rerank  - hybrid, then a cross-encoder re-scores the candidates (best, a bit slower)
+RETRIEVAL_MODE = os.getenv("DOCS_QA_RETRIEVAL", "hybrid_rerank")
+RETRIEVAL_MODES = ("vector", "bm25", "hybrid", "hybrid_rerank")
+CANDIDATES = 20       # how many chunks each retriever proposes before fusing / re-ranking
+RRF_K = 60            # Reciprocal Rank Fusion constant (60 is the value from the original paper)
 DB_PATH = os.getenv("DOCS_QA_DB", str(Path(__file__).resolve().parent.parent / ".chroma"))
 COLLECTION = "docs"

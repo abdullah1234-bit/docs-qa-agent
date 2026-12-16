@@ -1,12 +1,23 @@
-{"question": "How many days of annual leave do full-time employees get?", "expected_source": "employee_handbook.md", "must_include": ["25"]}
-{"question": "Until when can I use leave days carried over from last year?", "expected_source": "employee_handbook.md", "must_include": ["31 March"]}
-{"question": "Who needs to approve a 700 EUR expense?", "expected_source": "employee_handbook.md", "must_include": ["finance"]}
-{"question": "How big is the home office stipend and when do I have to claim it?", "expected_source": "employee_handbook.md", "must_include": ["600", "90"]}
-{"question": "Can I book a meeting on Friday morning?", "expected_source": "employee_handbook.md", "must_include": ["13:00"]}
-{"question": "Why did Kestrel pick PostgreSQL instead of MongoDB?", "expected_source": "kestrel_design_notes.md", "must_include": ["relational"]}
-{"question": "How are sync conflicts resolved in the habit app?", "expected_source": "kestrel_design_notes.md", "must_include": ["last write wins"]}
-{"question": "What happens if I miss one day of a habit streak?", "expected_source": "kestrel_design_notes.md", "must_include": ["grace"]}
-{"question": "What hydration is my sourdough recipe?", "expected_source": "sourdough_notes.md", "must_include": ["75"]}
-{"question": "My loaf came out flat and dense. What went wrong?", "expected_source": "sourdough_notes.md", "must_include": ["under-ferment"]}
-{"question": "What flour do I feed my starter with?", "expected_source": "sourdough_notes.md", "must_include": ["rye"]}
+{"question": "How many days of annual leave do full-time employees get?", "expected_source": "employee_handbook.md", "must_include": ["25"], "evidence": "25 days of paid annual leave"}
+{"question": "Until when can I use leave days carried over from last year?", "expected_source": "employee_handbook.md", "must_include": ["31 March"], "evidence": "expire on 31 March"}
+{"question": "Who needs to approve a 700 EUR expense?", "expected_source": "employee_handbook.md", "must_include": ["finance"], "evidence": "also needs finance approval"}
+{"question": "How big is the home office stipend and when do I have to claim it?", "expected_source": "employee_handbook.md", "must_include": ["600", "90"], "evidence": "home office stipend of 600 EUR"}
+{"question": "Can I book a meeting on Friday morning?", "expected_source": "employee_handbook.md", "must_include": ["13:00"], "evidence": "before 13:00"}
+{"question": "Why did Kestrel pick PostgreSQL instead of MongoDB?", "expected_source": "kestrel_design_notes.md", "must_include": ["relational"], "evidence": "highly relational"}
+{"question": "How are sync conflicts resolved in the habit app?", "expected_source": "kestrel_design_notes.md", "must_include": ["last write wins"], "evidence": "last write wins"}
+{"question": "What happens if I miss one day of a habit streak?", "expected_source": "kestrel_design_notes.md", "must_include": ["grace"], "evidence": "grace day"}
+{"question": "What hydration is my sourdough recipe?", "expected_source": "sourdough_notes.md", "must_include": ["75"], "evidence": "75% hydration"}
+{"question": "My loaf came out flat and dense. What went wrong?", "expected_source": "sourdough_notes.md", "must_include": ["under-ferment"], "evidence": "under-fermented"}
+{"question": "What flour do I feed my starter with?", "expected_source": "sourdough_notes.md", "must_include": ["rye"], "evidence": "20% whole rye"}
+{"question": "What does E-442 mean?", "expected_source": "orbit_router_manual.md", "must_include": ["checksum"], "evidence": "failed checksum verification"}
+{"question": "My router shows E-509. How do I fix it?", "expected_source": "orbit_router_manual.md", "must_include": ["DHCP"], "evidence": "DHCP address pool exhausted"}
+{"question": "How do I fix error E-204?", "expected_source": "orbit_router_manual.md", "must_include": ["PPPoE"], "evidence": "PPPoE user name"}
+{"question": "The light on my router keeps flashing orange really fast. What is wrong?", "expected_source": "orbit_router_manual.md", "must_include": ["provider"], "evidence": "fast amber blink"}
+{"question": "How long do I need to press the reset button to wipe the router?", "expected_source": "orbit_router_manual.md", "must_include": ["12"], "evidence": "12 seconds"}
+{"question": "My smart plug can't see my wifi network. Why?", "expected_source": "orbit_router_manual.md", "must_include": ["2.4"], "evidence": "only support 2.4 GHz"}
+{"question": "My router got wet. Will the warranty cover it?", "expected_source": "orbit_router_manual.md", "must_include": ["water"], "evidence": "Water damage"}
+{"question": "How much vacation do I get per year?", "expected_source": "employee_handbook.md", "must_include": ["25"], "evidence": "25 days of paid annual leave"}
+{"question": "How can I stop my kids from going online late at night?", "expected_source": "orbit_router_manual.md", "must_include": ["bedtime"], "evidence": "set a bedtime"}
+{"question": "How long does the wireless box take to boot up?", "expected_source": "orbit_router_manual.md", "must_include": ["90"], "evidence": "about 90 seconds"}
 {"question": "What is the company's parental leave policy?", "expected_source": null, "must_include": [], "expect_not_found": true}
+{"question": "What is the maximum Wi-Fi speed of the router in Mbps?", "expected_source": null, "must_include": [], "expect_not_found": true}
