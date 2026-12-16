@@ -6,7 +6,7 @@
 
 **An AI agent that answers questions about your PDFs and notes, with citations to the exact file and page.**
 
-**▶ Live demo: [DEMO_URL](DEMO_URL)** (runs on four small fictional sample documents)
+**▶ Live demo: [docs-app-agent.streamlit.app](https://docs-app-agent-zooezgkkfwaxg5w87ulm3c.streamlit.app/)** (runs on four small fictional sample documents)
 
 - **Agentic RAG, no framework.** The model gets a `search_docs` tool and decides itself what to search for and whether to search again. The tool-calling loop is ~100 lines of plain Python, written for both **Google Gemini** and **Anthropic Claude**.
 - **Hybrid search with re-ranking.** Keyword search (BM25, written by hand) and vector search (Chroma + MiniLM embeddings) are merged with Reciprocal Rank Fusion, then a cross-encoder re-ranks the candidates.

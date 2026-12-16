@@ -32,7 +32,7 @@ Secrets are stored by Streamlit, not in the repository. Never put the key in a f
 ## 2. Link it
 
 1. Copy the app URL (like `https://docs-qa-agent.streamlit.app`).
-2. In `README.md`, replace `DEMO_URL` (two places) with it, and commit.
+2. In `README.md`, put it in the "Live demo" link near the top, and commit.
 3. Add the link to the GitHub repo's **About** box (the gear icon on the repo page), your CV and your LinkedIn.
 
 ## Good to know
